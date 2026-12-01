@@ -90,8 +90,52 @@ Claude wrote this summary at my request. It is a summary, not a transcript. Sess
   - The 1994 ocean inventory is marked "used to set the model". It is not counted as a test.
   - 2024 CO₂ is judged against the Monte Carlo 90% range (387–504 ppm), which contains the measured 424.6.
 
+## November 30: presentation mode
+
+- **My request:** a second page just for the presentation: first the data, then how the model works, then a live demo of the experiment, then the results.
+- **Built `presentation.html`** (linked from the main page with a "Presentation mode" button). It has 11 full-screen slides, moved with the arrow keys or the top bar:
+  1. **Title** with the question and an agenda.
+  2. **Data (2 slides):** every dataset sorted by its one job (input, sets the physics, check only), then charts of emissions and measured CO₂.
+  3. **Model (2 slides):** the five-box diagram with 2024 flows and the four rules; the three versions and the Monte Carlo pseudocode with the uncertainty ranges.
+  4. **Live demo:** a simplified lab. Pick a scenario, toggle uncertain inputs and warming, press Run. A new random seed each time; 2,000 runs take about 1 second. It shows a yes/no answer, the uncertainty band, where the CO₂ went and the biggest source of uncertainty.
+  5. **Results (4 slides):** Versions 1–3 against measurements (473 / 430 / 435 ppm vs 424.6); the report card with range bars; the 42 / 32 / 26% air / ocean / land split and the 387–504 ppm Monte Carlo range; four future scenarios (net zero 2050 peaks around 2039); conclusions and limits.
+- All numbers on the slides are computed live by the same model code as the main page, and were checked against it.
+- `build_page.py` now builds both pages.
+
+- **Feedback round:** I asked for the presentation to be simpler and shorter for the audience. Changes:
+  - one plain headline per slide
+  - shorter text on every slide, with the model explained as a bathtub (tap, two drains, water level)
+  - the Monte Carlo explained in 4 plain steps
+  - the demo reduced to two choices plus a Run button, with the rest under "More settings"
+  - report-card labels reduced to plain names and ✓ pass
+  - the scenario table cut to peak, CO₂ in 2100 and warming
+
+- **Second feedback round on the presentation.** My feedback and the fixes:
+  - The demo now has only a Run button (2,000 runs, no settings).
+  - The bathtub card was removed. I added a "physics behind each arrow" slide: CO₂ dissolving into the ocean (which slows as the water fills), currents carrying carbon down, plants growing faster, and the counting rule: air = last step + emissions − ocean − plants.
+  - The results now show only the final model against the measurements: 435 vs 425 ppm, off by 8% of the rise and inside the range.
+  - Each of the six checks is a plain question with a one-sentence explanation.
+  - The future-scenarios slide has plain one-line outcomes and a "why it matters" box. The lines are shifted to start at today's 425 ppm.
+
+- **The checks now run on the experiment.** I asked why the checks were fixed. They used only the model's best-guess settings. Now each Run puts all 2,000 random runs through the checks:
+  - present-day ocean uptake, plant uptake and pH on every run
+  - the 1,000-year Joos pulse test on every 20th run
+  - each check shows the typical run, where 90% of runs landed, and the share of runs inside the accepted range
+  - **Example run:** pulse in the air passed 100% of runs, pulse ocean share 95%, pulse land share 85%, pH 76%, ocean uptake today 53%, plant uptake today 42%.
+  - **What this shows:** the uncertain land inputs spread the present-day sinks widely, but the typical run passes all six.
+
+## November 30: public deployment
+
+- **Feedback:** the Claude artifact link asks visitors to sign in. I need a public link on the first line of the README.
+- **What I did:**
+  - Added `streamlit_app.py`, a small Streamlit app that shows the interactive model and the presentation, with buttons to switch between them. The model still runs in the browser, so the app has no Python model code.
+  - Added `streamlit` to requirements.txt.
+  - Tested it locally: both pages load and the Monte Carlo runs.
+- **Deployed** on Streamlit Community Cloud at https://co2-box-model.streamlit.app. This link is on the first line of the README.
+
 ## Where things are
 
+- Presentation: `presentation.html`
 - Interactive model: `index.html` (also https://claude.ai/artifact/PpaqPAMcxjnLAr7iLqUVZs?sk=3Ylc8y6icCHQxqCl7TpwDA)
 - Analysis notebook: `box_model/carbon_box_model.ipynb`
 - Model code and tests: `box_model/` (19 tests, all passing)

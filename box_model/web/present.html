@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Carbon Box Model Presentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,650&family=Public+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: full-screen slides in four parts (Data, Model, Live demo, Results), scroll-snap + keyboard navigation */
+:root{
+  color-scheme:light;
+  --bg:#f2f5f4; --panel:#ffffff; --ink:#15232a; --muted:#566a71; --rule:#d5dfde;
+  --ocean:#0f6b7c; --deep:#24434d; --landc:#5d7f3a; --fossil:#b7791f; --obs:#15232a; --pass:#2f7d4f; --fail:#b23b3b;
+  --band:rgba(183,121,31,.18); --band2:rgba(183,121,31,.32); --passfill:rgba(47,125,79,.18);
+  --atmfill:rgba(183,121,31,.12); --oceanfill:rgba(79,159,176,.16); --deepfill:rgba(36,67,77,.14); --landfill:rgba(93,127,58,.14);
+  --f-display:"Literata",Georgia,serif; --f-body:"Public Sans",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1a1e; --panel:#162429; --ink:#e3ecec; --muted:#93a8ad; --rule:#2a3c42;
+  --ocean:#4fb6c6; --deep:#9ccbd3; --landc:#9bc47a; --fossil:#e0a54a; --obs:#e3ecec; --pass:#6cc48f; --fail:#ec7d7d;
+  --band:rgba(224,165,74,.2); --band2:rgba(224,165,74,.36); --passfill:rgba(108,196,143,.2);
+  --atmfill:rgba(224,165,74,.14); --oceanfill:rgba(79,182,198,.18); --deepfill:rgba(156,203,211,.14); --landfill:rgba(155,196,122,.14); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1a1e; --panel:#162429; --ink:#e3ecec; --muted:#93a8ad; --rule:#2a3c42;
+  --ocean:#4fb6c6; --deep:#9ccbd3; --landc:#9bc47a; --fossil:#e0a54a; --obs:#e3ecec; --pass:#6cc48f; --fail:#ec7d7d;
+  --band:rgba(224,165,74,.2); --band2:rgba(224,165,74,.36); --passfill:rgba(108,196,143,.2);
+  --atmfill:rgba(224,165,74,.14); --oceanfill:rgba(79,182,198,.18); --deepfill:rgba(156,203,211,.14); --landfill:rgba(155,196,122,.14); color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-snap-type:y mandatory;scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.5}
+[hidden]{display:none!important}
+h1,h2,h3{font-family:var(--f-display);font-weight:650;margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:clamp(34px,5.5vw,64px)} h2{font-size:clamp(26px,3.4vw,40px)} h3{font-size:clamp(18px,1.8vw,22px)}
+p{margin:0;max-width:70ch}
+a{color:var(--ocean)}
+.nav{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  padding:8px max(16px,env(safe-area-inset-right,0px)) 8px max(16px,env(safe-area-inset-left,0px));padding-top:calc(8px + env(safe-area-inset-top,0px));
+  background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(6px);border-bottom:1px solid var(--rule)}
+.nav .brand{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-right:auto}
+.nav button,.nav a.navlink{font:inherit;font-size:13.5px;padding:5px 10px;border-radius:6px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer;text-decoration:none}
+.nav button[aria-current=true]{background:var(--ocean);color:var(--panel);border-color:var(--ocean)}
+.nav .counter{font-family:var(--f-mono);font-size:12.5px;color:var(--muted);min-width:52px;text-align:center}
+.slide{min-height:100vh;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;gap:22px;
+  padding-block:84px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.inner{width:100%;max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.part{font-family:var(--f-mono);font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--ocean)}
+.lead{font-size:clamp(17px,1.6vw,21px);color:var(--ink);max-width:62ch}
+.muted{color:var(--muted)}
+.small{font-size:14px;color:var(--muted)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;align-items:start}
+.cols>div{min-width:0}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.card h3{font-size:19px}
+.tag{display:inline-block;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;padding:2px 8px;border-radius:99px;border:1px solid currentColor}
+.t-in{color:var(--fossil)} .t-set{color:var(--ocean)} .t-check{color:var(--pass)}
+ul.clean{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.chart{width:100%;overflow-x:auto} .chart svg{display:block;width:100%;height:auto;min-width:300px}
+svg text{fill:var(--muted);font-family:var(--f-mono);font-size:12px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:10px;border-radius:2px;display:inline-block} .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+.title-q{font-size:clamp(20px,2.2vw,28px);font-family:var(--f-display);max-width:32ch}
+.agenda{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.agenda a{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:14px 16px}
+.agenda a b{font-family:var(--f-mono);color:var(--ocean);font-size:13px}
+.agenda a:hover,.agenda a:focus-visible{border-color:var(--ocean)}
+.big{font-family:var(--f-mono);font-size:clamp(28px,3.5vw,44px);font-variant-numeric:tabular-nums;line-height:1.1}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.kpi{border-top:3px solid var(--ocean);padding-top:8px;display:flex;flex-direction:column;gap:4px}
+.kpi .k{font-size:14px;color:var(--muted)}
+pre.algo{margin:0;font-family:var(--f-mono);font-size:13.5px;line-height:1.55;background:var(--panel);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;overflow-x:auto;white-space:pre}
+table{border-collapse:collapse;width:100%;font-size:15px}
+.tablewrap{overflow-x:auto}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:12.5px;padding:1px 9px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.pass{color:var(--pass)} .fail{color:var(--fail)} .info{color:var(--muted)}
+/* demo */
+.demo{display:grid;grid-template-columns:minmax(240px,300px) 1fr;gap:20px;align-items:start}
+@media (max-width:860px){.demo{grid-template-columns:1fr}}
+.demo>div{min-width:0}
+.ctl{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.ctl label,.ctl .lab{font-size:14px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.ctl output{font-family:var(--f-mono);color:var(--ink)}
+.ctl label.chk{justify-content:flex-start;color:var(--ink)}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;padding:3px 0}
+.chk input,input[type=range]{accent-color:var(--ocean)}
+input[type=range]{width:100%}
+select{width:100%;font:inherit;font-size:15px;color:var(--ink);background:var(--panel);border:1px solid var(--rule);border-radius:6px;padding:7px}
+.seg{display:flex;border:1px solid var(--rule);border-radius:6px;overflow:hidden}
+.seg button{flex:1;font:inherit;font-size:14px;padding:7px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ocean);color:var(--panel)}
+.run{font:inherit;font-weight:600;font-size:18px;padding:12px 18px;border-radius:8px;border:0;background:var(--ocean);color:var(--panel);cursor:pointer;width:100%}
+.run:disabled{opacity:.55;cursor:wait}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--ocean);outline-offset:2px}
+progress{width:100%;accent-color:var(--ocean)}
+.answer{border-radius:10px;padding:14px 16px;font-size:clamp(17px,1.6vw,21px)}
+.answer.good{background:rgba(47,125,79,.12);border:1px solid var(--pass)} .answer.bad{background:rgba(178,59,59,.1);border:1px solid var(--fail)}
+.answer.idle{background:var(--panel);border:1px dashed var(--rule);color:var(--muted)}
+.split{display:flex;height:34px;border-radius:6px;overflow:hidden}
+.split span{display:flex;align-items:center;justify-content:center;color:#fff;font-size:13.5px;font-weight:600;white-space:nowrap;overflow:hidden}
+.rbar{display:block;width:100%;height:auto}
+.rc{display:grid;grid-template-columns:minmax(200px,1.2fr) minmax(220px,1fr) auto;gap:12px;align-items:center;padding:10px 14px}
+@media (max-width:760px){.rc{grid-template-columns:1fr}.rc .pill{justify-self:start}}
+.phys text{font-family:var(--f-body)}
+#chHow svg{max-height:calc(100vh - 210px)}
+.foot{font-size:13px;color:var(--muted)}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Presentation">
+  <span class="brand">Where does our CO₂ go?</span>
+  <button type="button" data-go="s-title">Start</button>
+  <button type="button" data-go="s-data1">1 · Data</button>
+  <button type="button" data-go="s-model1">2 · Model</button>
+  <button type="button" data-go="s-demo">3 · Live demo</button>
+  <button type="button" data-go="s-res1">4 · Results</button>
+  <button type="button" id="prev" aria-label="Previous slide">‹</button>
+  <span class="counter" id="counter"></span>
+  <button type="button" id="next" aria-label="Next slide">›</button>
+  <a class="navlink" href="index.html">Full model page</a>
+</nav>
+
+<!-- ============ TITLE ============ -->
+<section class="slide" id="s-title"><div class="inner">
+  <span class="part">02-120 final project</span>
+  <h1>Where does our CO₂ go?</h1>
+  <p class="title-q">Can a model built from physics predict how much CO₂ is in the air, using only how much we emitted?</p>
+  <p class="lead muted">We emit about 11 billion tonnes of carbon a year. Only about half stays in the air. The model tracks where the rest goes.</p>
+  <div class="agenda">
+    <a href="#s-data1"><b>1 · Data</b>What we used</a>
+    <a href="#s-model1"><b>2 · Model</b>How it works</a>
+    <a href="#s-demo"><b>3 · Live demo</b>Run it now</a>
+    <a href="#s-res1"><b>4 · Results</b>Did it work?</a>
+  </div>
+</div></section>
+
+<!-- ============ PART 1: DATA ============ -->
+<section class="slide" id="s-data1"><div class="inner">
+  <span class="part">1 · Data</span>
+  <h2>Each dataset has one job</h2>
+  <div class="cols">
+    <div class="card"><span class="tag t-in">Input</span><h3>How much we emitted</h3>
+      <p>Fossil fuels and forest clearing, every year from 1850 to 2024.</p><p class="small">Global Carbon Budget</p></div>
+    <div class="card"><span class="tag t-set">Tunes the model</span><h3>How fast the ocean and plants absorb</h3>
+      <p>Measurements of ocean and land carbon, never of the air.</p><p class="small">Sabine 2004, Matsumoto 2007, Global Carbon Budget</p></div>
+    <div class="card"><span class="tag t-check">Test</span><h3>How much CO₂ is in the air</h3>
+      <p>Held back and used only to grade the model.</p><p class="small">Mauna Loa, NOAA, ice cores</p></div>
+  </div>
+  <p class="lead">The model never sees the CO₂ record before it is graded.</p>
+</div></section>
+
+<section class="slide" id="s-data2"><div class="inner">
+  <span class="part">1 · Data</span>
+  <h2>Emissions soared, but CO₂ rose less</h2>
+  <div class="cols">
+    <div><h3>What we emitted</h3><div class="chart" id="chEm"></div>
+      <div class="legend"><span><i class="sw" style="background:var(--fossil)"></i>Fossil fuel</span><span><i class="sw" style="background:var(--landc)"></i>Forest clearing</span></div></div>
+    <div><h3>CO₂ measured in the air</h3><div class="chart" id="chObs"></div>
+      <div class="legend"><span><i class="sw" style="background:var(--muted)"></i>Ice core</span><span><i class="dot" style="background:var(--obs)"></i>Mauna Loa</span><span><i class="dot" style="background:var(--fossil)"></i>NOAA global</span></div></div>
+  </div>
+  <p class="lead" id="dataNote"></p>
+</div></section>
+
+<!-- ============ PART 2: MODEL ============ -->
+<section class="slide" id="s-model1"><div class="inner">
+  <span class="part">2 · Model</span>
+  <h2>Carbon moves between five boxes</h2>
+  <div class="chart" id="chBoxes" style="max-width:760px;margin:0 auto"></div>
+  <p class="small" style="text-align:center;margin:0 auto">Arrows show how much carbon moved in 2024, in billions of tonnes.</p>
+</div></section>
+
+<section class="slide" id="s-model-physics"><div class="inner">
+  <span class="part">2 · Model</span>
+  <h2>How the model works: input → math → output</h2>
+  <div class="chart" id="chHow"></div>
+</div></section>
+
+<section class="slide" id="s-model2"><div class="inner">
+  <span class="part">2 · Model</span>
+  <h2>Some inputs are uncertain, so we run it 2,000 times</h2>
+  <div class="cols">
+    <div class="card"><h3>The experiment (Monte Carlo)</h3>
+      <ol class="clean">
+        <li>Pick random values for the uncertain inputs, within their known ranges.</li>
+        <li>Run the model from 1850 to 2024.</li>
+        <li>Repeat 2,000 times.</li>
+        <li>Check: does the real CO₂ fall inside the range of answers?</li>
+      </ol></div>
+    <div class="card"><h3>The uncertain inputs</h3>
+      <ul class="clean"><li>Forest-clearing emissions (±50%)</li><li>How much plants absorb</li><li>How fast the ocean mixes</li><li>Fossil emissions (±5%)</li></ul></div>
+  </div>
+</div></section>
+
+<!-- ============ PART 3: LIVE DEMO ============ -->
+<section class="slide" id="s-demo"><div class="inner">
+  <span class="part">3 · Live demo</span>
+  <h2>Run the experiment</h2>
+  <div class="demo">
+    <div class="card">
+      <p>Each press runs the model <b>2,000 times</b> from 1850 to 2024, each time with different random values for the inputs we aren't sure about.</p>
+      <p class="small">Then we check: is the real 2024 CO₂ inside the range of answers?</p>
+      <button class="run" id="dRun" type="button">▶ Run</button>
+      <progress id="dProg" max="1" value="0" hidden></progress>
+      <span class="small" id="dStatus" role="status">Different random values every time.</span>
+      <span class="small">Each run is also put through the six checks in Results.</span>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:14px">
+      <div class="answer idle" id="dAnswer">Press <b>Run</b>.</div>
+      <div class="chart" id="dChart"></div>
+      <div class="legend" id="dLegend" hidden><span><i class="sw" style="background:var(--band)"></i>range of runs</span><span><i class="sw" style="background:var(--ocean)"></i>typical run</span><span><i class="dot" style="background:var(--obs)"></i>measured</span></div>
+      <div class="cols" id="dExtra" hidden>
+        <div><h3 style="font-size:17px">Where the CO₂ went</h3><div id="dSplit" style="margin-top:8px"></div></div>
+        <div><h3 style="font-size:17px">Biggest unknown</h3><p id="dTop" style="margin-top:8px"></p></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ============ PART 4: RESULTS ============ -->
+<section class="slide" id="s-res1"><div class="inner">
+  <span class="part">4 · Results</span>
+  <h2>Our model vs. the real measurements</h2>
+  <div class="chart" id="chVer"></div>
+  <div class="legend"><span><i class="sw" style="background:var(--ocean)"></i>Our model</span><span><i class="sw" style="background:var(--band)"></i>Model range (2,000 runs)</span><span><i class="dot" style="background:var(--obs)"></i>Measured</span></div>
+  <div class="kpis" id="verKpis"></div>
+</div></section>
+
+<section class="slide" id="s-res2"><div class="inner">
+  <span class="part">4 · Results</span>
+  <h2>Six extra checks: does each piece behave right?</h2>
+  <div class="cols">
+    <div class="card"><h3>Why these checks?</h3>
+      <p>Getting the CO₂ total right could be luck: an ocean that absorbs too much could cancel out plants that absorb too little. So we test each part on its own, against numbers the model never used.</p></div>
+    <div class="card"><h3>How a check passes</h3>
+      <p>Each published number comes with an uncertainty, like 25 ± 9%. That gives an accepted range: 16% to 34% (green bar). If our model (dot) lands inside the range, it passes. After you run the experiment, every one of the 2,000 runs is checked too.</p>
+      <svg viewBox="0 0 420 34" class="rbar" role="img" aria-label="Example: green range 16 to 34, tick at 25, dot at 24"><line x1="10" x2="410" y1="17" y2="17" stroke="var(--rule)" stroke-width="2"/><rect x="70" y="8" width="280" height="18" rx="4" fill="var(--passfill)" stroke="var(--pass)"/><line x1="210" x2="210" y1="3" y2="31" stroke="var(--ink)" stroke-width="2"/><circle cx="194" cy="17" r="7" fill="var(--ocean)" stroke="var(--panel)" stroke-width="2"/><text x="66" y="31" text-anchor="end">16%</text><text x="354" y="31">34%</text></svg>
+      <p class="small">Green bar = accepted range · line = published value · dot = our model</p></div>
+  </div>
+  <p id="chkNote" class="small" style="color:var(--ink)"></p>
+  <div id="cards" style="display:flex;flex-direction:column;gap:10px"></div>
+</div></section>
+
+<section class="slide" id="s-res3"><div class="inner">
+  <span class="part">4 · Results</span>
+  <h2>Where our CO₂ went</h2>
+  <div class="card"><h3>Of all carbon emitted since 1850</h3><div id="resSplit"></div><p id="resSplitNote" class="small"></p></div>
+  <div class="kpis">
+    <div class="kpi"><span class="k">Model's 2024 range (2,000 runs)</span><span class="big" id="resRange"></span></div>
+    <div class="kpi" style="border-color:var(--obs)"><span class="k">Measured in 2024</span><span class="big">425 ppm</span></div>
+    <div class="kpi" style="border-color:var(--landc)"><span class="k">Biggest unknown</span><span class="big" style="font-family:var(--f-display)">Forests &amp; plants</span></div>
+  </div>
+</div></section>
+
+<section class="slide" id="s-res4"><div class="inner">
+  <span class="part">4 · Results</span>
+  <h2>What happens next depends on us</h2>
+  <p class="lead">Since the model works on the past, we can use it to look ahead. We tried four futures for emissions after 2024.</p>
+  <div class="chart" id="chScen"></div>
+  <div class="kpis" id="scenCards"></div>
+  <p class="small">Each line is the middle of 2,000 runs, shifted to start at today's measured 425 ppm.</p>
+  <div class="answer good"><b>Why it matters:</b> the ocean and plants only absorb about half of what we emit. So slowly cutting emissions isn't enough, and CO₂ keeps rising. CO₂ only stops rising when emissions get close to zero.</div>
+</div></section>
+
+<section class="slide" id="s-end"><div class="inner">
+  <span class="part">Conclusion</span>
+  <h2>Yes, physics alone reproduces the CO₂ rise</h2>
+  <div class="cols">
+    <div class="card"><h3>What we found</h3><ul class="clean">
+      <li>The model predicts <b>435 ppm</b> for 2024. The measured value is <b>425</b>, inside the model's range.</li>
+      <li>About <b>40%</b> of our CO₂ stays in the air. The ocean and plants absorb the rest.</li>
+      <li>It matches a published test: <b>24%</b> of a CO₂ release is still in the air after 1,000 years (published: 25%).</li></ul></div>
+    <div class="card"><h3>Limits</h3><ul class="clean">
+      <li>The ocean chemistry is simplified.</li>
+      <li>Plants and forest emissions are the biggest unknowns.</li>
+      <li>No yearly swings such as El Niño.</li></ul></div>
+  </div>
+  <p class="small">Code and data: github.com/kmurugan123/co2-irf-model · <a href="index.html">Full interactive model</a></p>
+</div></section>
+
+<script>
+/*__MODEL__*/
+/*__MCJS__*/
+const D = /*__DATA__*/;
+const CAL = /*__CAL__*/;
+const MC = /*__MC__*/;
+const MCF = /*__MCF__*/;
+const $ = id => document.getElementById(id);
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, a, parent) { const e = document.createElementNS(NS, tag); for (const k in a) e.setAttribute(k, a[k]); if (parent) parent.appendChild(e); return e; }
+function txt(parent, x, y, s, a = {}) { const t = el("text", Object.assign({ x, y }, a), parent); t.textContent = s; return t; }
+function ticks(lo, hi, n) { const span = hi - lo, s0 = span / n, mag = 10 ** Math.floor(Math.log10(s0)); const st = [1, 2, 2.5, 5, 10].map(m => m * mag).find(s => s >= s0); const o = []; for (let v = Math.ceil(lo / st) * st; v <= hi + 1e-9; v += st) o.push(+v.toFixed(6)); return o; }
+function frame(host, W, H, m) { host.innerHTML = ""; const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img" }, host); return { svg, W, H, m, iw: W - m.l - m.r, ih: H - m.t - m.b }; }
+function axes(f, xs, ys, xd, yd, ylab, nx = 6) {
+  for (const v of ticks(yd[0], yd[1], 5)) { const y = ys(v); el("line", { x1: f.m.l, x2: f.W - f.m.r, y1: y, y2: y, stroke: "var(--rule)" }, f.svg); txt(f.svg, f.m.l - 6, y + 4, v, { "text-anchor": "end" }); }
+  for (const v of ticks(xd[0], xd[1], nx)) txt(f.svg, xs(v), f.H - f.m.b + 18, v, { "text-anchor": "middle" });
+  el("line", { x1: f.m.l, x2: f.W - f.m.r, y1: f.H - f.m.b, y2: f.H - f.m.b, stroke: "var(--muted)" }, f.svg);
+  txt(f.svg, 14, f.m.t + f.ih / 2, ylab, { transform: `rotate(-90 14 ${f.m.t + f.ih / 2})`, "text-anchor": "middle" });
+}
+const line = (pts, a, svg) => el("path", Object.assign({ d: "M" + pts.map(p => p[0].toFixed(1) + "," + p[1].toFixed(1)).join("L"), fill: "none" }, a), svg);
+function pct(arr, p) { const a = Float64Array.from(arr).sort(); const i = (a.length - 1) * p, lo = Math.floor(i), hi = Math.ceil(i); return a[lo] + (a[hi] - a[lo]) * (i - lo); }
+function pearson(x, y) { const n = x.length; let mx = 0, my = 0; for (let i = 0; i < n; i++) { mx += x[i]; my += y[i]; } mx /= n; my /= n; let a = 0, b = 0, c = 0; for (let i = 0; i < n; i++) { const u = x[i] - mx, v = y[i] - my; a += u * v; b += u * u; c += v * v; } return b && c ? a / Math.sqrt(b * c) : 0; }
+const mean = (a, i0, i1) => { let s = 0; for (let i = i0; i <= i1; i++) s += a[i]; return s / (i1 - i0 + 1); };
+
+/* ---------- data and model runs ---------- */
+const HIST = D.ice.concat(D.mlo.slice(0, 2024 - D.mloY0 + 1));
+const ICE = D.ice.map((v, i) => [1850 + i, v]), MLO = D.mlo.map((v, i) => [D.mloY0 + i, v]).filter(p => p[0] <= 2024), GL = D.gl.map((v, i) => [D.glY0 + i, v]).filter(p => p[0] <= 2024);
+const V = {
+  v1: makeParams({ layers: 2, k_d: 0.05, beta: 0.4 }),
+  v2: makeParams({ layers: 2, k_d: 0.334, beta: 0.345 }),
+  v3: makeParams({ layers: 3, k1m: 1.104, k2m: 0.005, beta: 0.345 }),
+};
+const RUN = {}; for (const k in V) RUN[k] = runModel(D.fossil, D.luc, V[k], HIST[0]);
+const pBg = runModel(D.fossil.slice(0, 161), D.luc.slice(0, 161), V.v3, HIST[0], HIST.slice(0, 161));
+const PULSE = pulseTest(V.v3, pBg.state, pBg.MAT0);
+const i24 = 174;
+
+/* ---------- slide 3: emissions and observed CO2 ---------- */
+(function () {
+  let f = frame($("chEm"), 560, 320, { l: 52, r: 14, t: 12, b: 32 });
+  const xs = v => f.m.l + (v - 1850) / 174 * f.iw, emax = Math.ceil(Math.max(...D.fossil.map((v, i) => v + D.luc[i]))), ys = v => f.m.t + f.ih - v / emax * f.ih;
+  axes(f, xs, ys, [1850, 2024], [0, emax], "GtC per year", 4);
+  const area = (lo, hi, fill) => { let d = "M"; for (let i = 0; i < 175; i++) d += `${xs(1850 + i).toFixed(1)},${ys(hi[i]).toFixed(1)}L`; for (let i = 174; i >= 0; i--) d += `${xs(1850 + i).toFixed(1)},${ys(lo[i]).toFixed(1)}${i ? "L" : ""}`; el("path", { d: d + "Z", fill }, f.svg); };
+  const z = D.luc.map(() => 0), tot = D.fossil.map((v, i) => v + D.luc[i]);
+  area(z, D.luc, "var(--landc)"); area(D.luc, tot, "var(--fossil)");
+  f = frame($("chObs"), 560, 320, { l: 52, r: 14, t: 12, b: 32 });
+  const xs2 = v => f.m.l + (v - 1850) / 174 * f.iw, ys2 = v => f.m.t + f.ih - (v - 280) / 150 * f.ih;
+  axes(f, xs2, ys2, [1850, 2024], [280, 430], "CO₂ (ppm)", 4);
+  line(ICE.map(([y, v]) => [xs2(y), ys2(v)]), { stroke: "var(--muted)", "stroke-width": 2.5 }, f.svg);
+  GL.forEach(([y, v]) => el("circle", { cx: xs2(y), cy: ys2(v), r: 2.2, fill: "var(--fossil)" }, f.svg));
+  MLO.forEach(([y, v]) => el("circle", { cx: xs2(y), cy: ys2(v), r: 2.4, fill: "var(--obs)" }, f.svg));
+  const e1850 = tot[0], e2024 = tot[174], cum = tot.reduce((a, b) => a + b, 0);
+  $("dataNote").innerHTML = `Emissions grew about ${Math.round(e2024 / e1850)}×. CO₂ went from <b>${D.ice[0].toFixed(0)}</b> to <b>${D.mlo[2024 - D.mloY0].toFixed(0)} ppm</b>. So where did the rest go?`;
+})();
+
+/* ---------- slide 4: boxes ---------- */
+(function () {
+  const r = RUN.v3, f = frame($("chBoxes"), 600, 400, { l: 0, r: 0, t: 0, b: 0 });
+  const mk = el("marker", { id: "ar", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 6, markerHeight: 6, orient: "auto-start-reverse" }, el("defs", {}, f.svg));
+  el("path", { d: "M0 0L10 5L0 10z", fill: "var(--muted)" }, mk);
+  const box = (x, y, w, h, fill, stroke, name, val) => { el("rect", { x, y, width: w, height: h, rx: 8, fill, stroke, "stroke-width": 1.5 }, f.svg);
+    txt(f.svg, x + w / 2, y + 24, name, { "text-anchor": "middle", style: "fill:var(--ink);font-family:var(--f-body);font-size:15px;font-weight:600" });
+    txt(f.svg, x + w / 2, y + 44, val, { "text-anchor": "middle", style: "fill:var(--ink);font-size:13px" }); };
+  const arrow = (d, label, lx, ly, anchor = "start") => { el("path", { d, fill: "none", stroke: "var(--muted)", "stroke-width": 1.6, "marker-end": "url(#ar)" }, f.svg); txt(f.svg, lx, ly, label, { "text-anchor": anchor, style: "fill:var(--ink);font-size:12.5px" }); };
+  const E = D.fossil[i24] + D.luc[i24];
+  box(200, 56, 200, 60, "var(--atmfill)", "var(--fossil)", "Air", `${r.ppm[i24].toFixed(0)} ppm in 2024`);
+  box(16, 210, 190, 60, "var(--landfill)", "var(--landc)", "Land", "plants and soils");
+  box(394, 170, 190, 56, "var(--oceanfill)", "var(--ocean)", "Surface ocean", "0–75 m");
+  box(394, 252, 190, 56, "var(--deepfill)", "var(--deep)", "Middle ocean", "75–1,000 m");
+  box(394, 334, 190, 56, "var(--deepfill)", "var(--deep)", "Deep ocean", "below 1,000 m");
+  arrow("M300 12V54", `emissions ${E.toFixed(1)} GtC/yr`, 310, 34);
+  arrow("M250 118L140 208", `plants ${r.land[i24].toFixed(1)}`, 180, 156, "end");
+  arrow("M360 118L470 168", `ocean ${r.ocean[i24].toFixed(1)}`, 430, 132);
+  el("path", { d: "M489 228V250", fill: "none", stroke: "var(--muted)", "stroke-width": 1.6, "marker-end": "url(#ar)" }, f.svg);
+  el("path", { d: "M489 310V332", fill: "none", stroke: "var(--muted)", "stroke-width": 1.6, "marker-end": "url(#ar)" }, f.svg);
+  txt(f.svg, 380, 296, "mixing ↓", { "text-anchor": "end" });
+})();
+
+/* ---------- how the model works: input -> math -> output ---------- */
+(function () {
+  const host = $("chHow"); host.innerHTML = "";
+  const svg = el("svg", { viewBox: "0 0 1000 640", role: "img", class: "phys", style: "min-width:680px",
+    "aria-label": "Flow diagram: emissions data goes into the air box; the ocean and plants take carbon out using simple formulas; the output is CO2 in the air each year, compared with measurements. A worked example for 2024 shows the arithmetic." }, host);
+  const mk = el("marker", { id: "how", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, el("defs", {}, svg));
+  el("path", { d: "M0 0L10 5L0 10z", fill: "var(--muted)" }, mk);
+  const T = (x, y, s, st = "", a = {}) => { const t = txt(svg, x, y, s, a); t.setAttribute("style", "fill:var(--ink);font-size:15px;" + st); return t; };
+  const box = (x, y, w, h, fill, stroke) => el("rect", { x, y, width: w, height: h, rx: 12, fill, stroke, "stroke-width": 2 }, svg);
+  const tag = (x, y, s, c) => { el("rect", { x, y: y - 14, width: s.length * 8.4 + 16, height: 20, rx: 10, fill: c }, svg); T(x + 8, y + 1, s, "fill:var(--panel);font-family:var(--f-mono);font-size:12px;letter-spacing:.06em;font-weight:600"); };
+  const arrow = (d, w = 2.5) => el("path", { d, fill: "none", stroke: "var(--muted)", "stroke-width": w, "marker-end": "url(#how)" }, svg);
+  const spark = (x, y, w, h, arr, x0, x1, lo, hi, a) => line(arr.map((v, i) => [x + (i / (arr.length - 1)) * w, y + h - (v - lo) / (hi - lo) * h]), a, svg);
+  const r = RUN.v3, i = 174, E = D.fossil[i] + D.luc[i], O = r.ocean[i], L = r.land[i], dG = E - O - L, p0 = r.ppm[i - 1], p1 = r.ppm[i];
+  const tot = D.fossil.map((v, k) => v + D.luc[k]);
+
+  // INPUT
+  box(10, 20, 220, 170, "var(--panel)", "var(--fossil)"); tag(26, 46, "INPUT", "var(--fossil)");
+  T(26, 76, "Emissions each year", "font-weight:600;font-size:16px");
+  spark(26, 90, 188, 60, tot, 0, 1, 0, 12, { stroke: "var(--fossil)", "stroke-width": 2.5 });
+  T(26, 172, "1850", "fill:var(--muted);font-size:12.5px"); T(214, 172, "2024", "fill:var(--muted);font-size:12.5px", { "text-anchor": "end" });
+  // AIR
+  box(320, 30, 360, 150, "var(--atmfill)", "var(--fossil)");
+  T(500, 64, "AIR", "font-family:var(--f-mono);font-size:13px;letter-spacing:.1em;fill:var(--muted)", { "text-anchor": "middle" });
+  T(500, 98, "CO₂ in the air = last step", "font-size:18px;font-weight:600", { "text-anchor": "middle" });
+  T(500, 126, "+ emissions − into ocean − into plants", "font-size:17px;font-weight:600", { "text-anchor": "middle" });
+  T(500, 160, "starts at 287 ppm in 1850", "fill:var(--muted);font-size:14px", { "text-anchor": "middle" });
+  arrow("M232 105H316");
+  // OUTPUT
+  box(770, 20, 220, 170, "var(--panel)", "var(--ocean)"); tag(786, 46, "OUTPUT", "var(--ocean)");
+  T(786, 76, "CO₂ in the air, each year", "font-weight:600;font-size:15px");
+  spark(786, 90, 188, 60, Array.from(r.ppm), 0, 1, 280, 440, { stroke: "var(--ocean)", "stroke-width": 2.5 });
+  MLO.forEach(([y, v]) => { if ((y - 1959) % 4 === 0) el("circle", { cx: 786 + (y - 1850) / 174 * 188, cy: 150 - (v - 280) / 160 * 60, r: 2, fill: "var(--obs)" }, svg); });
+  T(786, 172, "line = model · dots = measured", "fill:var(--muted);font-size:12.5px");
+  arrow("M682 105H766");
+
+  // PLANTS
+  box(60, 250, 420, 200, "var(--landfill)", "var(--landc)");
+  T(80, 282, "PLANTS & SOILS", "font-family:var(--f-mono);font-size:13px;letter-spacing:.1em;fill:var(--landc);font-weight:600");
+  T(80, 314, "growth = 60 × (1 + 0.35 × ln(CO₂ ÷ 287))", "font-family:var(--f-mono);font-size:14.5px");
+  T(80, 338, "decay = carbon in plants ÷ 35 years", "font-family:var(--f-mono);font-size:14.5px");
+  T(80, 366, "into plants = growth − decay", "font-family:var(--f-mono);font-size:14.5px;font-weight:600");
+  T(80, 400, "More CO₂ → faster growth. Dead plants", "fill:var(--muted);font-size:14px");
+  T(80, 420, "return their carbon over ~35 years.", "fill:var(--muted);font-size:14px");
+  // OCEAN
+  box(520, 250, 420, 200, "var(--oceanfill)", "var(--ocean)");
+  T(540, 282, "OCEAN", "font-family:var(--f-mono);font-size:13px;letter-spacing:.1em;fill:var(--ocean);font-weight:600");
+  T(540, 314, "into ocean = 0.2 × (air − water's push-back)", "font-family:var(--f-mono);font-size:14px;font-weight:600");
+  T(540, 340, "push-back grows as the water fills up", "fill:var(--muted);font-size:14px");
+  const lay = [["Surface", "var(--oceanfill)"], ["Middle", "var(--deepfill)"], ["Deep", "var(--deepfill)"]];
+  lay.forEach(([n, f], k) => { el("rect", { x: 540 + k * 132, y: 360, width: 112, height: 34, rx: 6, fill: f, stroke: "var(--deep)" }, svg); T(596 + k * 132, 382, n, "font-size:14px;font-weight:600", { "text-anchor": "middle" }); });
+  arrow("M653 377H670", 2); arrow("M785 377H802", 2);
+  T(540, 420, "a small share moves down each step:", "fill:var(--muted);font-size:14px");
+  T(540, 440, "middle in decades, deep in ~600 years", "fill:var(--muted);font-size:14px");
+  // air <-> boxes
+  arrow("M400 182L320 246"); T(330, 214, `− ${L.toFixed(1)} a year`, "fill:var(--landc);font-weight:700;font-size:15px", { "text-anchor": "end" });
+  arrow("M600 182L680 246"); T(670, 214, `− ${O.toFixed(1)} a year`, "fill:var(--ocean);font-weight:700;font-size:15px");
+
+  // WORKED EXAMPLE
+  box(10, 480, 980, 150, "var(--panel)", "var(--rule)");
+  T(30, 510, "WORKED EXAMPLE: ONE YEAR (2024), IN BILLIONS OF TONNES OF CARBON", "font-family:var(--f-mono);font-size:13px;letter-spacing:.08em;fill:var(--muted)");
+  const chips = [["+ " + E.toFixed(1), "emissions", "var(--fossil)"], ["− " + O.toFixed(1), "into ocean", "var(--ocean)"],
+    ["− " + L.toFixed(1), "into plants", "var(--landc)"], ["= +" + dG.toFixed(1), "billion t carbon", "var(--ink)"], ["÷ 2.12", "billion t per ppm", "var(--muted)"], [`= +${(p1 - p0).toFixed(1)} ppm`, "added this year", "var(--ink)"], [`→ ${p1.toFixed(1)} ppm`, `(${p0.toFixed(1)} + ${(p1 - p0).toFixed(1)})`, "var(--ocean)"]];
+  let cx = 30; chips.forEach(([v, l, c], k) => { const w = [92, 92, 92, 102, 120, 128, 150][k];
+    T(cx, 552, v, `fill:${c};font-family:var(--f-mono);font-size:19px;font-weight:600`); T(cx, 576, l, "fill:var(--muted);font-size:12.5px"); cx += w + 14; });
+  T(30, 612, `Repeated every few days from 1850 to 2024, this builds the output line (top right). Measured in 2024: 424.6 ppm.`, "font-size:14.5px");
+})();
+
+/* ---------- live demo ---------- */
+let worker = null;
+const workerSrc = () => $("workerSrc").textContent + "\nonmessage = e => { const { cfg, D, CAL } = e.data; const res = runMC(cfg, D, CAL, k => postMessage({ progress: k })); postMessage({ result: res }); };";
+function newSeed() { try { const a = new Uint32Array(1); crypto.getRandomValues(a); return 1 + (a[0] % 2147483646); } catch (e) { return 1 + Math.floor(Math.random() * 2147483646); } }
+$("dRun").onclick = () => {
+  const cfg = { n: 2000, seed: newSeed(), layers: 3, feedback: false, scenario: "none", dt: 0.02, checks: true, pulseEvery: 20,
+    luc: { on: true, sd: 0.5 }, fossil: { on: true, sd: 0.05 }, inv: { on: true, mean: 118, sd: 19 },
+    age: { on: true, min: 300, max: 900 }, land: { on: true, mean: CAL.land6099, sd: 0.8 }, tcre: { on: false, min: 1.4, max: 2.2 } };
+  $("dRun").disabled = true; $("dProg").hidden = false; $("dProg").value = 0; $("dStatus").textContent = `Running ${cfg.n} simulations…`;
+  $("dAnswer").className = "answer idle"; $("dAnswer").textContent = "Simulating…";
+  const t0 = performance.now();
+  const done = R => { worker = null; $("dRun").disabled = false; $("dProg").hidden = true;
+    $("dStatus").textContent = `Done: ${R.n} runs in ${((performance.now() - t0) / 1000).toFixed(1)} s. Press again for a new set.`; showDemo(cfg, R); if (R.chk) drawChecks(R.chk); };
+  try {
+    worker = new Worker(URL.createObjectURL(new Blob([workerSrc()], { type: "text/javascript" })));
+    worker.onmessage = e => { if (e.data.progress) $("dProg").value = e.data.progress / cfg.n; else done(e.data.result); };
+    worker.onerror = () => { worker = null; setTimeout(() => done(runMC(cfg, D, CAL)), 20); };
+    worker.postMessage({ cfg, D, CAL });
+  } catch (e) { setTimeout(() => done(runMC(cfg, D, CAL)), 20); }
+};
+const NAMES = { f_luc: "forest-clearing emissions", land_target: "plant uptake", inventory: "ocean carbon by 1994", deep_age: "deep-ocean mixing", f_fossil: "fossil emissions", tcre: "warming per tonne" };
+function showDemo(cfg, R) {
+  const N = R.N, n = R.n, hist = cfg.scenario === "none", obs = 424.61;
+  const tgt = hist ? Array.from({ length: n }, (_, j) => R.ppm[j * N + N - 1]) : Array.from(R.peakVal);
+  const lo = pct(tgt, .05), md = pct(tgt, .5), hi = pct(tgt, .95);
+  const A = $("dAnswer");
+  if (hist) { const ok = obs >= lo && obs <= hi, below = tgt.filter(v => v < obs).length / n;
+    A.className = "answer " + (ok ? "good" : "bad");
+    A.innerHTML = `<b>${ok ? "✓ Matches reality." : "✗ Misses reality."}</b> The model says <b>${lo.toFixed(0)}–${hi.toFixed(0)} ppm</b> for 2024. Measured: <b>425 ppm</b>, ${ok ? "inside" : "outside"} the range.`;
+  } else { const py = Array.from(R.peakYear), rising = py.filter(y => y >= R.end).length / n, c2100 = Array.from({ length: n }, (_, j) => R.ppm[j * N + N - 1]);
+    A.className = "answer good";
+    A.innerHTML = rising > .5 ? `<b>CO₂ is still rising in 2100</b>, reaching about <b>${pct(c2100, .5).toFixed(0)} ppm</b>.`
+      : `<b>CO₂ peaks around ${pct(py, .5).toFixed(0)}</b> at about ${md.toFixed(0)} ppm, then slowly falls.`; }
+  // chart
+  const q = p => Array.from({ length: N }, (_, i) => { const col = new Float64Array(n); for (let j = 0; j < n; j++) col[j] = R.ppm[j * N + i]; col.sort(); const k = (n - 1) * p, a = Math.floor(k); return col[a] + (col[Math.ceil(k)] - col[a]) * (k - a); });
+  const p5 = q(.05), p25 = q(.25), p50 = q(.5), p75 = q(.75), p95 = q(.95);
+  const x0 = hist ? 1850 : 1950, i0 = x0 - 1850, end = R.end;
+  const f = frame($("dChart"), 820, 330, { l: 56, r: 14, t: 12, b: 32 });
+  const vals = [...p5.slice(i0), ...p95.slice(i0)], yd = [Math.floor((Math.min(...vals) - 5) / 20) * 20, Math.ceil((Math.max(...vals) + 5) / 20) * 20];
+  const xs = v => f.m.l + (v - x0) / (end - x0) * f.iw, ys = v => f.m.t + f.ih - (v - yd[0]) / (yd[1] - yd[0]) * f.ih;
+  axes(f, xs, ys, [x0, end], yd, "CO₂ (ppm)");
+  const band = (a, b, fill) => { let d = "M"; for (let i = i0; i < N; i++) d += `${xs(1850 + i).toFixed(1)},${ys(b[i]).toFixed(1)}L`; for (let i = N - 1; i >= i0; i--) d += `${xs(1850 + i).toFixed(1)},${ys(a[i]).toFixed(1)}${i > i0 ? "L" : ""}`; el("path", { d: d + "Z", fill }, f.svg); };
+  band(p5, p95, "var(--band)"); band(p25, p75, "var(--band2)");
+  const cp = el("clipPath", { id: "dclip" }, el("defs", {}, f.svg)); el("rect", { x: f.m.l, y: f.m.t, width: f.iw, height: f.ih }, cp);
+  const g = el("g", { "clip-path": "url(#dclip)" }, f.svg);
+  line(Array.from({ length: N - i0 }, (_, k) => [xs(x0 + k), ys(p50[i0 + k])]), { stroke: "var(--ocean)", "stroke-width": 3 }, f.svg);
+  ICE.filter(([y]) => y >= x0).forEach(([y, v]) => el("circle", { cx: xs(y), cy: ys(v), r: 1.6, fill: "var(--obs)" }, f.svg));
+  MLO.filter(([y]) => y >= x0).forEach(([y, v]) => el("circle", { cx: xs(y), cy: ys(v), r: 2.3, fill: "var(--obs)" }, f.svg));
+  if (end > 2024) el("line", { x1: xs(2024), x2: xs(2024), y1: f.m.t, y2: f.m.t + f.ih, stroke: "var(--muted)", "stroke-dasharray": "4 4" }, f.svg);
+  $("dLegend").hidden = false; $("dExtra").hidden = false;
+  $("dSplit").innerHTML = splitBar(pct(R.share.air, .5) * 100, pct(R.share.ocean, .5) * 100, pct(R.share.land, .5) * 100);
+  const keys = { f_luc: cfg.luc.on, land_target: cfg.land.on, inventory: cfg.inv.on, deep_age: cfg.age.on, f_fossil: cfg.fossil.on, tcre: cfg.tcre.on };
+  const rk = Object.keys(keys).filter(k => keys[k]).map(k => [k, Math.abs(pearson(R.inp[k], tgt))]).sort((a, b) => b[1] - a[1]);
+  $("dTop").innerHTML = rk.length ? `<b>${NAMES[rk[0][0]][0].toUpperCase() + NAMES[rk[0][0]].slice(1)}</b>` : "Nothing varied, so every run is identical.";
+}
+function splitBar(a, o, l) {
+  return `<div class="split" role="img" aria-label="air ${a.toFixed(0)}%, ocean ${o.toFixed(0)}%, land ${l.toFixed(0)}%"><span style="width:${a}%;background:var(--fossil)">Air ${a.toFixed(0)}%</span><span style="width:${o}%;background:var(--ocean)">Ocean ${o.toFixed(0)}%</span><span style="width:${l}%;background:var(--landc)">Land ${l.toFixed(0)}%</span></div>`;
+}
+
+/* ---------- results: final model vs measured ---------- */
+(function () {
+  const f = frame($("chVer"), 1000, 340, { l: 56, r: 120, t: 12, b: 32 }), r = RUN.v3, B = MC.nofb;
+  const xs = v => f.m.l + (v - 1850) / 174 * f.iw, yd = [280, 520], ys = v => f.m.t + f.ih - (v - yd[0]) / (yd[1] - yd[0]) * f.ih;
+  axes(f, xs, ys, [1850, 2024], yd, "CO₂ (ppm)");
+  let d = "M"; for (let i = 0; i < 175; i++) d += `${xs(1850 + i).toFixed(1)},${ys(B.p95[i]).toFixed(1)}L`; for (let i = 174; i >= 0; i--) d += `${xs(1850 + i).toFixed(1)},${ys(B.p5[i]).toFixed(1)}${i ? "L" : ""}`;
+  el("path", { d: d + "Z", fill: "var(--band)" }, f.svg);
+  ICE.forEach(([y, v]) => el("circle", { cx: xs(y), cy: ys(v), r: 1.7, fill: "var(--obs)" }, f.svg));
+  MLO.forEach(([y, v]) => el("circle", { cx: xs(y), cy: ys(v), r: 2.4, fill: "var(--obs)" }, f.svg));
+  line(Array.from(r.ppm).map((v, i) => [xs(1850 + i), ys(v)]), { stroke: "var(--ocean)", "stroke-width": 3.5 }, f.svg);
+  txt(f.svg, xs(2024) + 8, ys(r.ppm[i24]) - 4, `model ${r.ppm[i24].toFixed(0)}`, { style: "fill:var(--ocean);font-weight:600" });
+  txt(f.svg, xs(2024) + 8, ys(424.6) + 14, "measured 425", { style: "fill:var(--ink);font-weight:600" });
+  const diff = r.ppm[i24] - 424.6, rise = 424.6 - D.ice[0];
+  $("verKpis").innerHTML = `
+    <div class="kpi"><span class="k">Model, 2024</span><span class="big">${r.ppm[i24].toFixed(0)} ppm</span></div>
+    <div class="kpi" style="border-color:var(--obs)"><span class="k">Measured, 2024</span><span class="big">425 ppm</span></div>
+    <div class="kpi" style="border-color:var(--pass)"><span class="k">Difference</span><span class="big">${diff.toFixed(0)} ppm</span><span class="small">Off by ${(Math.abs(diff) / rise * 100).toFixed(0)}% of the ${rise.toFixed(0)} ppm rise since 1850. The real value is inside the model range.</span></div>`;
+})();
+
+/* ---------- results: report card (final model, then every Monte Carlo run) ---------- */
+const CHECKS = [
+  ["Does CO₂ stay in the air as long as it should?", "We add one big burst of CO₂ and wait 1,000 years. Published research says about a quarter of it should still be in the air.", "pAtm", 100, 25, 9, "%", 0],
+  ["Does the ocean end up with the right share?", "In the same test, the ocean should end up holding about 59% of the burst.", "pOcean", 100, 59, 12, "%", 0],
+  ["Do plants and soils end up with the right share?", "In the same test, plants and soils should end up holding about 16%.", "pLand", 100, 16, 14, "%", 0],
+  ["Does the ocean absorb the right amount today?", "Scientists estimate the ocean took in about 3.2 billion tonnes of carbon a year in 2015–2024.", "ocean", 1, 3.22, 0.4, " billion t/yr", 1],
+  ["Do plants absorb the right amount today?", "Scientists estimate plants took in about 2.4 billion tonnes of carbon a year in 2015–2024.", "land", 1, 2.36, 0.8, " billion t/yr", 1],
+  ["Does the ocean turn acidic at the right rate?", "CO₂ makes seawater more acidic. Its measured pH fell by about 0.11 from 1850 to 2000.", "ph", 1, 0.11, 0.03, "", 2],
+];
+function drawChecks(chk) {
+  const r = RUN.v3, single = { pAtm: [PULSE.atm[999]], pOcean: [PULSE.ocean[999]], pLand: [PULSE.land[999]], ocean: [mean(r.ocean, 165, 174)], land: [mean(r.land, 165, 174)], ph: [r.pH[0] - r.pH[150]] };
+  const src = chk || single;
+  $("chkNote").innerHTML = chk
+    ? `<b>Results from your latest run.</b> Every one of the 2,000 runs was checked (the 1,000-year test on every 20th run). Dot = the typical run; grey line = where 90% of runs landed.`
+    : `<b>Showing the final model's best-guess settings.</b> Press <b>Run</b> in the live demo to check all 2,000 random versions.`;
+  $("cards").innerHTML = CHECKS.map(([name, why, key, scale, c, u, unit, dec]) => {
+    const arr = src[key].map(v => v * scale), v = pct(arr, .5), w0 = pct(arr, .05), w1 = pct(arr, .95);
+    const lo = c - u, hi = c + u, ok = v >= lo && v <= hi, frac = arr.filter(t => t >= lo && t <= hi).length / arr.length;
+    const a = Math.min(w0, lo) - u * .3, b = Math.max(w1, hi) + u * .3, W = 520, x = t => 10 + (t - a) / (b - a) * (W - 20);
+    const whisk = chk ? `<line x1="${x(w0)}" x2="${x(w1)}" y1="18" y2="18" stroke="var(--muted)" stroke-width="3"/><line x1="${x(w0)}" x2="${x(w0)}" y1="12" y2="24" stroke="var(--muted)" stroke-width="2"/><line x1="${x(w1)}" x2="${x(w1)}" y1="12" y2="24" stroke="var(--muted)" stroke-width="2"/>` : "";
+    const bar = `<svg viewBox="0 0 ${W} 36" class="rbar" role="img" aria-label="model ${v.toFixed(dec)}, accepted ${lo.toFixed(dec)} to ${hi.toFixed(dec)}"><line x1="10" x2="${W - 10}" y1="18" y2="18" stroke="var(--rule)" stroke-width="2"/><rect x="${x(lo)}" y="9" width="${x(hi) - x(lo)}" height="18" rx="4" fill="var(--passfill)" stroke="var(--pass)"/>${whisk}<line x1="${x(c)}" x2="${x(c)}" y1="4" y2="32" stroke="var(--ink)" stroke-width="2"/><circle cx="${x(v)}" cy="18" r="7" fill="var(--ocean)" stroke="var(--panel)" stroke-width="2"/></svg>`;
+    const model = chk ? `typical run <b>${v.toFixed(dec)}${unit}</b> · 90% of runs ${w0.toFixed(dec)}–${w1.toFixed(dec)}` : `<b>model ${v.toFixed(dec)}${unit}</b>`;
+    return `<div class="card rc">
+      <div><b>${name}</b><p class="small" style="margin:2px 0 4px">${why}</p><span class="small" style="color:var(--ink)">Expected ${c} ± ${u}${unit} · ${model}</span></div>${bar}
+      <span style="display:flex;flex-direction:column;align-items:flex-end;gap:4px"><span class="pill ${ok ? "pass" : "fail"}">${ok ? "✓ pass" : "✗ miss"}</span>${chk ? `<span class="small">${(frac * 100).toFixed(0)}% of runs inside</span>` : ""}</span></div>`; }).join("");
+}
+drawChecks(null);
+
+/* ---------- results: split + uncertainty ---------- */
+(function () {
+  const r = RUN.v3; let E = 0, O = 0, L = 0; for (let i = 0; i < 175; i++) { E += D.fossil[i] + D.luc[i]; O += r.ocean[i]; L += r.land[i]; }
+  const o = O / E * 100, l = L / E * 100, a = 100 - o - l;
+  $("resSplit").innerHTML = splitBar(a, o, l);
+  $("resSplitNote").innerHTML = `Close to the Global Carbon Budget's own estimate.`;
+  const B = MC.nofb, lo = B.p5[i24], hi = B.p95[i24], md = B.p50[i24];
+  $("resRange").textContent = `${lo.toFixed(0)}–${hi.toFixed(0)} ppm`;
+})();
+
+/* ---------- results: scenarios ---------- */
+(function () {
+  const f = frame($("chScen"), 1000, 300, { l: 56, r: 150, t: 12, b: 32 }), x0 = 1950, i0 = 100, N = 251;
+  const keys = [["flat", "var(--fail)"], ["cut2", "var(--fossil)"], ["netzero2050", "var(--ocean)"], ["stop", "var(--landc)"]];
+  const off = MCF.fb.flat.p50[174] - 424.6, B = {};          // shift so every future starts at today's measured CO2
+  keys.forEach(([k]) => B[k] = { p50: MCF.fb[k].p50.map(v => v - off) });
+  const yd = [300, Math.ceil(Math.max(...keys.map(([k]) => Math.max(...B[k].p50))) / 50) * 50];
+  const xs = v => f.m.l + (v - x0) / (2100 - x0) * f.iw, ys = v => f.m.t + f.ih - (v - yd[0]) / (yd[1] - yd[0]) * f.ih;
+  axes(f, xs, ys, [x0, 2100], yd, "CO₂ (ppm)");
+  el("rect", { x: xs(2024), y: f.m.t, width: xs(2100) - xs(2024), height: f.ih, fill: "var(--rule)", opacity: .35 }, f.svg);
+  txt(f.svg, xs(2024) + 8, f.m.t + 16, "the future", { style: "fill:var(--ink)" });
+  txt(f.svg, xs(2024) - 8, f.m.t + 16, "the past", { "text-anchor": "end", style: "fill:var(--ink)" });
+  MLO.filter(([y]) => y >= x0).forEach(([y, v]) => el("circle", { cx: xs(y), cy: ys(v), r: 2.2, fill: "var(--obs)" }, f.svg));
+  const labels = { flat: "Stay the same", cut2: "Cut 2% a year", netzero2050: "Zero by 2050", stop: "Stop now" };
+  keys.forEach(([k, c]) => { line(Array.from({ length: N - 174 }, (_, j) => [xs(2024 + j), ys(B[k].p50[174 + j])]), { stroke: c, "stroke-width": 3 }, f.svg);
+    txt(f.svg, xs(2100) + 8, ys(B[k].p50[N - 1]) + 4, labels[k], { style: `fill:${c};font-weight:600` }); });
+  const T = {}; MCF.fb_table.forEach((r, i) => T[["flat", "cut2", "netzero2050", "stop"][i]] = r);
+  const say = { flat: "CO₂ keeps rising all century.", cut2: "Rising slows, but CO₂ is still going up in 2100.", netzero2050: `CO₂ peaks around ${T.netzero2050["peak year"]}, then slowly falls.`, stop: "CO₂ starts falling right away, but slowly." };
+  $("scenCards").innerHTML = keys.map(([k, c]) => `<div class="kpi" style="border-color:${c}"><span class="k"><b style="color:var(--ink)">If emissions: ${labels[k].toLowerCase()}</b></span><span>${say[k]}</span><span class="small">about ${B[k].p50[N - 1].toFixed(0)} ppm by 2100</span></div>`).join("");
+})();
+
+/* ---------- navigation ---------- */
+const slides = [...document.querySelectorAll(".slide")];
+let cur = 0;
+function go(i) { cur = Math.max(0, Math.min(slides.length - 1, i)); slides[cur].scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && e.intersectionRatio > .5) { cur = slides.indexOf(e.target); mark(); } }), { threshold: [.5] });
+slides.forEach(s => io.observe(s));
+function mark() {
+  $("counter").textContent = `${cur + 1} / ${slides.length}`;
+  const id = slides[cur].id, part = id === "s-title" ? "s-title" : id.startsWith("s-data") ? "s-data1" : id.startsWith("s-model") ? "s-model1" : id === "s-demo" ? "s-demo" : "s-res1";
+  document.querySelectorAll("[data-go]").forEach(b => b.setAttribute("aria-current", b.dataset.go === part));
+}
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => go(slides.indexOf($(b.dataset.go))));
+$("prev").onclick = () => go(cur - 1); $("next").onclick = () => go(cur + 1);
+document.addEventListener("keydown", e => {
+  if (["INPUT", "SELECT", "TEXTAREA"].includes(document.activeElement.tagName)) return;
+  if (["ArrowRight", "ArrowDown", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+  if (["ArrowLeft", "ArrowUp", "PageUp"].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+  if (e.key === "Home") go(0); if (e.key === "End") go(slides.length - 1);
+});
+mark();
+</script>
+<script type="text/plain" id="workerSrc">
+/*__MODEL__*/
+/*__MCJS__*/
+</script>
+</body>
+</html>

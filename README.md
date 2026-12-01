@@ -1,3 +1,5 @@
+**Live app:** https://co2-box-model.streamlit.app (interactive model and presentation, no sign-in needed)
+
 # Where does our CO₂ go? A mechanistic carbon-cycle model
 
 02-120 final project. Can a carbon-cycle model built from physical and chemical rules reproduce the CO₂ rise measured at Mauna Loa from historical emissions, without being fitted to the CO₂ record?
@@ -62,6 +64,7 @@ The equations are in [`box_model/box_model.py`](box_model/box_model.py) and the 
 
 ## Files
 
+- `streamlit_app.py`: the Streamlit app behind the live link. It shows `index.html` (the interactive model) and `presentation.html`. Run it locally with `streamlit run streamlit_app.py`.
 - `index.html`: the interactive model. Open it in a browser, or use GitHub Pages. Its **Monte Carlo lab** lets you choose which inputs are uncertain and by how much, pick the model and scenario, then press *Run experiment* (up to 3,000 runs in the browser). It shows the range, a histogram and which input matters most.
 - `box_model/`: the model (`box_model.py`, two layers; `ocean3.py`, three layers + feedback + ensembles), data loaders, experiments, notebook and tests.
   - Run the tests with `cd box_model && python -m pytest -q` (19 tests).

@@ -36,6 +36,9 @@ function runMC(cfg, D, CAL, onProgress) {
   const rates = { k1: [], k2: [], k_d: [], beta: [], atLimit: [] };
   const peakYear = new Float32Array(n), peakVal = new Float32Array(n);
   const share = { air: new Float32Array(n), ocean: new Float32Array(n), land: new Float32Array(n) };   // of 1850-2024 emissions
+  // optional independent checks on every run (cfg.checks): 2015-24 ocean and land uptake, pH drop 1850-2000,
+  // and the Joos et al. (2013) 100 GtC pulse test on every cfg.pulseEvery-th run (it simulates 1,000 years)
+  const chk = cfg.checks ? { ocean: [], land: [], ph: [], pAtm: [], pOcean: [], pLand: [] } : null;
   for (let j = 0; j < n; j++) {
     const fl = cfg.luc.on ? Math.max(0, rng.normal(1, cfg.luc.sd)) : 1;
     const ff = cfg.fossil.on ? rng.normal(1, cfg.fossil.sd) : 1;
@@ -60,9 +63,18 @@ function runMC(cfg, D, CAL, onProgress) {
     peakYear[j] = 1850 + pk; peakVal[j] = r.ppm[pk]; dT[j] = r.dT[N - 1];
     let eT = 0, oT = 0, lT = 0; for (let i = 0; i < Math.min(175, N); i++) { eT += Ef[i] + El[i]; oT += r.ocean[i]; lT += r.land[i]; }
     share.ocean[j] = oT / eT; share.land[j] = lT / eT; share.air[j] = 1 - share.ocean[j] - share.land[j];
+    if (chk && N >= 175) {
+      let o = 0, l = 0; for (let i = 165; i < 175; i++) { o += r.ocean[i]; l += r.land[i]; }
+      chk.ocean.push(o / 10); chk.land.push(l / 10); chk.ph.push(r.pH[0] - r.pH[150]);
+      if (j % (cfg.pulseEvery || 10) === 0) {
+        const bg = runModel(D.fossil.slice(0, 161), D.luc.slice(0, 161), Object.assign({}, p, { feedback: false }), hist[0], hist.slice(0, 161), cfg.dt || 0.02);
+        const pt = pulseTest(p, bg.state, bg.MAT0, 389, 100, 1000, 0.1);
+        chk.pAtm.push(pt.atm[999]); chk.pOcean.push(pt.ocean[999]); chk.pLand.push(pt.land[999]);
+      }
+    }
     inp.f_luc.push(fl); inp.f_fossil.push(ff); inp.inventory.push(inv); inp.deep_age.push(age); inp.land_target.push(land); inp.tcre.push(tcre); rates.beta.push(beta);
     if (onProgress && (j % 25 === 24 || j === n - 1)) onProgress(j + 1);
   }
-  return { n, N, end, ppm, peakYear, peakVal, dT, inp, rates, share };
+  return { n, N, end, ppm, peakYear, peakVal, dT, inp, rates, share, chk };
 }
 if (typeof module !== "undefined") module.exports = { runMC, makeRng, interp, k1For, kdFor, betaFor };
