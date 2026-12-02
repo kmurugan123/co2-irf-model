@@ -760,3 +760,118 @@ please fix this issue
 *Claude used mcp__remote-devices__device_bash: `cd ~/mnt/Downloads/co2-irf-model && sed -n 80,400p .claude/hooks/save_journal.py`*
 
 *Claude used Bash: `mkdir -p /mnt/user-data/outputs/journal && cd /tmp/claude-0 && python3 - <<'EOF' import json, re src...`*
+
+*Claude used Write: `/mnt/user-data/outputs/journal/cowork_prompts_checkpoints_2_3.md`*
+
+*Claude used Bash: `cd /mnt/user-data/outputs/journal && sed -i 's/### Extending the model (checkpoint 2 work)/### Exten...`*
+
+*Claude used mcp__remote-devices__device_commit_files*
+
+*Claude used mcp__remote-devices__device_bash: `cd ~/mnt/Downloads/co2-irf-model && python3 .claude/hooks/save_journal.py 2>&1 | tail -2; ls -la jou...`*
+
+*Claude used mcp__remote-devices__device_bash: `cd ~/mnt/Downloads/co2-irf-model && cat >> journal/chat_links.md <<'EOF' 2026-11-30 | https://claude...`*
+
+*Claude used mcp__widgets__message_compose_v1*
+
+**Claude:** I added the session record to your journal folder. Push it, then send the email above.
+
+The full transcript from Oct 30 to Nov 20 no longer exists in my cloud workspace, so I can't export it in full. What I could recover is now in your journal:
+
+- **`journal/cowork_prompts_checkpoints_2_3.md`:** every prompt you gave from Oct 30 to Nov 30, in order, grouped by stage and dated with your git commits. It comes from the session's own automatic record of your messages. Most prompts are word for word, typos included. A few short replies, like Terminal pastes and screenshots, are summarized in brackets, and the file says so.
+- **`journal/cowork-session_…-2026-11-30.jsonl`:** the full raw session log for Nov 30, in the same format your `save_journal` hook produces. I removed the images to keep the file small.
+- **`journal/readable/cowork-session_…-2026-11-30.md`:** a readable version of that log, made by the course's own journal script.
+- **`journal/chat_links.md`:** now points to all three files above.
+
+The email says plainly that the earlier transcript wasn't kept, so the instructor knows exactly what they're getting.
+
+**1. Push**, in Terminal:
+
+```
+cd ~/Downloads/co2-irf-model
+git add -A
+git commit -m "Journal: Cowork prompts and session export for checkpoints 2 and 3"
+git push
+```
+
+**2. Send the email above.** It links to the journal folder on GitHub, so you don't need to attach anything.
+
+The Claude app still shows this whole conversation, so for extra evidence you can scroll back to the October and November parts and attach screenshots of a few key prompts. The instructor said prompts are enough, so this is optional.
+
+**Student:** 6-11-30.md
+Enumerating objects: 11, done.
+Counting objects: 100% (11/11), done.
+Delta compression using up to 14 threads
+Compressing objects: 100% (8/8), done.
+Writing objects: 100% (8/8), 477.92 KiB | 12.92 MiB/s, done.
+Total 8 (delta 2), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (2/2), completed with 2 local objects.
+To https://github.com/kmurugan123/co2-irf-model.git
+   98236f3..3201979  main -> main
+(base) karthikmurugan@Mac co2-irf-model % 
+
+so now journal 2 and 3 are updated?
+
+*Claude used mcp__remote-devices__device_bash: `curl -s -m 15 "https://api.github.com/repos/kmurugan123/co2-irf-model/contents/journal" | python3 -c...`*
+
+**Claude:** The files are on GitHub. I checked: the `journal/` folder now has the prompt list (`cowork_prompts_checkpoints_2_3.md`), the Nov 30 session log and its readable version in `readable/`, the session summary, and the updated `chat_links.md`.
+
+The checkpoint 2 and 3 records still aren't complete until you send the email. Your instructor asked for the prompts directly, and pushing doesn't notify them. The email draft above links to the journal folder, so send it as is, before Wednesday.
+
+**Student:** but the journals are uploaded and ready on github?
+
+**Claude:** Yes, everything is on GitHub at github.com/kmurugan123/co2-irf-model/tree/main/journal. Your instructor won't know it's there unless you tell them, so send the email.
+
+**Student:** how do I explain what does the program actually do simply
+
+**Claude:** **In one sentence:**
+
+> "My program takes how much CO₂ people emitted each year since 1850, uses physics to work out how much the ocean and plants soak up, and predicts how much is left in the air. Then I check that prediction against real measurements."
+
+**In about 30 seconds:**
+
+> "Think of the air as a bathtub. Our emissions are the tap, and the ocean and plants are two drains. My program steps through every year from 1850 to 2024. Each step it adds that year's emissions, then uses physics to decide how much the ocean absorbs and how much plants absorb. What's left is the CO₂ in the air.
+>
+> The model never sees the real CO₂ measurements. It only gets emissions and how the ocean and plants behave. So when it predicts 435 ppm for 2024 and Mauna Loa measured 425, that's a real test, not a curve fit."
+
+**If someone asks about the experiment:**
+
+> "Some inputs, like how much carbon forest clearing released, aren't known exactly. So I run the model 2,000 times, each time with different random values within their known ranges. That gives a range of answers, about 388 to 504 ppm, and the real value of 425 falls inside it. I also check each part separately, for example whether the ocean absorbs the right amount today, to make sure the right answer isn't luck."
+
+**If someone asks what you found:**
+
+> "About 42% of the CO₂ we've emitted is still in the air, the ocean took about 32% and plants about 26%. And looking ahead, cutting emissions slowly isn't enough. CO₂ only stops rising once emissions get close to zero."
+
+The bathtub line usually lands best with a general audience. Lead with it and add detail only if people ask.
+
+**Student:** what specific physicls uuses physics to decide how much the ocean
+
+**Claude:** The ocean part uses three pieces of physics and chemistry. It comes from a published model called BEAM (Glotter et al. 2014).
+
+**1. Gas exchange: CO₂ moves from where there's more to where there's less**
+
+CO₂ crosses the sea surface whenever the air holds more CO₂ than the water can balance. This is Henry's law, the same reason a soda goes flat when opened. The model uses:
+
+> into ocean = 0.2 × (CO₂ in the air − CO₂ the water "pushes back")
+
+The 0.2 means the gap closes by about 20% each year. The bigger the gap, the faster CO₂ goes in.
+
+**2. Seawater chemistry: why the ocean gets "full"**
+
+When CO₂ dissolves, it reacts with water to form carbonic acid, which mostly turns into bicarbonate and carbonate. That's why the ocean can hold far more CO₂ than plain water. But each reaction makes the water more acidic, and more acidic water holds less extra CO₂.
+
+The model solves these chemical balances every step, using the measured equilibrium constants for carbonic acid and fixed ocean alkalinity. So the water's "push-back" grows as it absorbs more, and the ocean slows down even though CO₂ in the air keeps rising. The same calculation gives the pH drop, which is one of your checks (0.10 in the model vs 0.11 measured).
+
+**3. Mixing: the surface is small, the deep ocean is huge**
+
+Only the top layer, roughly the upper 75 m, touches the air, and it fills up quickly. Currents carry carbon downward:
+
+- to the middle ocean (down to about 1,000 m) over decades
+- to the deep ocean over about 600 years, a speed taken from radiocarbon dating of deep water
+
+This slow mixing is the real bottleneck. The ocean could eventually take most of our CO₂, but it can only absorb as fast as the surface water gets carried down.
+
+**Warming (optional in the model):** warmer water holds less CO₂, so when warming is turned on the chemistry constants are adjusted for temperature and the ocean absorbs a bit less.
+
+**For the presentation:**
+
+> "The ocean model uses three rules. CO₂ dissolves when the air has more than the water. Seawater chemistry means the more the ocean absorbs, the more acidic it gets and the less it can take. And the surface only empties as fast as currents carry carbon down to the deep ocean, which takes centuries. That's why the ocean only absorbs about a third of our emissions, not all of it."

@@ -133,11 +133,40 @@ Claude wrote this summary at my request. It is a summary, not a transcript. Sess
   - Tested it locally: both pages load and the Monte Carlo runs.
 - **Deployed** on Streamlit Community Cloud at https://co2-box-model.streamlit.app. This link is on the first line of the README.
 
+## Checkpoint 4 (Nov 30 – Dec 1): presentation, public app, journal
+
+**Summary of this checkpoint.** I made the project presentation-ready, put it online publicly, and recovered my journal record:
+
+- **Presentation page** (`presentation.html`), 12 slides: data, model, live demo, results. I gave feedback over several rounds (entries above), and it now has:
+  - an input → math → output diagram with a worked 2024 example (+11.6 emissions − 3.5 ocean − 3.1 plants = +5.0 billion tonnes ÷ 2.12 = +2.3 ppm)
+  - a demo with only a Run button
+  - plain-language checks that run on all 2,000 Monte Carlo runs
+  - a future-scenarios slide that explains why it matters
+- **Public app:** https://co2-box-model.streamlit.app (Streamlit Community Cloud, no sign-in). The link is on the first line of the README.
+- **Journal recovery:**
+  - The instructor pointed out that my journal had no sessions for checkpoints 2 and 3, because Cowork runs in the cloud and the `save_journal` hook never saw it.
+  - I added `cowork_prompts_checkpoints_2_3.md` (all my prompts in order), the raw session log `cowork-session_01ULYh5MPzGSCSWTC1CLAhSi-2026-11-30.jsonl`, and its readable version in `journal/readable/`.
+  - The log was refreshed on Dec 1 and now runs through the end of the project.
+  - I also emailed the instructor about it.
+
+### December 1: understanding and explaining the program
+
+- **My questions:** how to explain simply what the program does, and what physics decides how much the ocean absorbs.
+- **The explanation I'll use:** the air is a bathtub. Emissions are the tap and the ocean and plants are drains. Each year the model adds emissions, takes out what the ocean and plants absorb, and what's left is the CO₂ in the air. It never sees the CO₂ record, so matching 425 ppm is a real test.
+- **The ocean physics:**
+  1. **Gas exchange (Henry's law):** CO₂ moves into the water when the air has more than the water pushes back. Uptake = 0.2 × (air − push-back).
+  2. **Carbonate chemistry:** dissolved CO₂ becomes carbonic acid, bicarbonate and carbonate. The more the ocean absorbs, the more acidic it gets and the less it can take. The same calculation gives the pH drop: 0.10 in the model vs 0.11 measured.
+  3. **Mixing:** carbon reaches the middle ocean in decades and the deep ocean in about 600 years (from radiocarbon ages). This slow mixing is the bottleneck.
+- **Final check before submitting:** all 19 Python tests pass, the Streamlit app loads both pages, and the live Monte Carlo runs.
+
 ## Where things are
 
+- Public app (model and presentation): https://co2-box-model.streamlit.app
+- Streamlit app code: `streamlit_app.py`
 - Presentation: `presentation.html`
 - Interactive model: `index.html` (also https://claude.ai/artifact/PpaqPAMcxjnLAr7iLqUVZs?sk=3Ylc8y6icCHQxqCl7TpwDA)
 - Analysis notebook: `box_model/carbon_box_model.ipynb`
 - Model code and tests: `box_model/` (19 tests, all passing)
 - First version (IRF): `co2_irf_model.ipynb`
 - Revised proposal: `proposal/revised_proposal.pdf`
+- My prompts from the whole session: `journal/cowork_prompts_checkpoints_2_3.md`; full session log: `journal/cowork-session_01ULYh5MPzGSCSWTC1CLAhSi-2026-11-30.jsonl` (readable copy in `journal/readable/`)
